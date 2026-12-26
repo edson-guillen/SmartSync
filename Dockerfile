@@ -1,4 +1,4 @@
-# Est·gio de build
+# Est√°gio de build
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
@@ -8,23 +8,26 @@ COPY ["SmartSync.Application/SmartSync.Application.csproj", "SmartSync.Applicati
 COPY ["SmartSync.Domain/SmartSync.Domain.csproj", "SmartSync.Domain/"]
 COPY ["SmartSync.Infraestructure/SmartSync.Infraestructure.csproj", "SmartSync.Infraestructure/"]
 
-# Restaurar dependÍncias
+# Restaurar depend√™ncias
 RUN dotnet restore "SmartSync.API/SmartSync.API.csproj"
 
-# Copiar todo o cÛdigo fonte
+# Copiar todo o c√≥digo fonte
 COPY . .
 
-# Publicar a aplicaÁ„o
+# Publicar a aplica√ß√£o
 RUN dotnet publish "SmartSync.API/SmartSync.API.csproj" -c Release -o /app/publish
 
-# Est·gio final
+# Est√°gio final
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
+
+# curl √© usado pelo HEALTHCHECK
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 # Copiar os arquivos publicados
 COPY --from=build /app/publish .
 
-# Configurar vari·veis de ambiente
+# Configurar vari√°veis de ambiente
 ENV ASPNETCORE_URLS=http://+:80
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV TZ=America/Sao_Paulo

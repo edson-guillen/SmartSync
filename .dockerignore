@@ -1,4 +1,4 @@
-# Bin·rios e objetos
+# Bin√°rios e objetos
 **/bin/
 **/obj/
 
@@ -7,7 +7,7 @@
 **/.vscode/
 **/.idea/
 
-# Arquivos de ambiente e configuraÁ„o local
+# Arquivos de ambiente e configura√ß√£o local
 **/*.env
 **/appsettings.Development.json
 

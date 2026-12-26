@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   api:
     build:
@@ -13,8 +11,10 @@ services:
       - ConnectionStrings__DefaultConnection=Host=db;Database=smartsync;Username=postgres;Password=postgres;Port=5432
       - RabbitMq__ConnectionString=amqp://guest:guest@rabbitmq:5672
     depends_on:
-      - db
-      - rabbitmq
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     networks:
       - smartsync-network
 
@@ -29,6 +29,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d smartsync"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - smartsync-network
 
@@ -43,6 +48,11 @@ services:
       - RABBITMQ_DEFAULT_PASS=guest
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
     networks:
       - smartsync-network
 
